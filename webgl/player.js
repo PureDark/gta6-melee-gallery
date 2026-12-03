@@ -14,7 +14,7 @@ function script(file) {
   const name=key(file);
   if(!scripts.has(name)) {
     const promise=new Promise((ok,fail)=>{
-      const tag=document.createElement("script");tag.src=new URL(name,base).href;tag.async=true;
+      const tag=document.createElement("script");const url=new URL(name,base);if(name==="renderer.js"||name.startsWith("weapons/"))url.search="?v=wh1";tag.src=url.href;tag.async=true;
       tag.onload=()=>{tag.remove();ok()};tag.onerror=()=>{tag.remove();fail(Error("无法读取 "+name))};
       document.head.append(tag);
     });
@@ -41,6 +41,23 @@ async function weaponPacket(id) {
   if(!entry)throw Error("找不到武器模型 "+id);
   if(!entry.data)entry.data=GTAWebGLGPU.packet(entry.source).then(data=>{entry.source=null;return data;});
   return entry.data;
+}
+const actorPackets=new Map(),uploads=new WeakMap();
+async function ensureActor(renderer,id){
+  if(!uploads.has(renderer))uploads.set(renderer,new Map());
+  const ready=uploads.get(renderer);
+  if(!ready.has(id)){
+    const task=(async()=>{
+      await script('npc/'+id+'.js');
+      if(!actorPackets.has(id)){
+        actorPackets.set(id,GTAWebGLGPU.packet(window['NPC_'+id]));
+        delete window['NPC_'+id];
+      }
+      await renderer.uploadActors(await actorPackets.get(id));
+    })();
+    ready.set(id,task);task.catch(()=>ready.delete(id));
+  }
+  return ready.get(id);
 }
 async function getGPU() {
   if(gpu)return gpu;
@@ -139,6 +156,16 @@ function loadPart(s,i) {
 function render(s,now) {
   if(!s.route){loadRoute(s);return;}
   if(!gpu||s.error)return;
+  if(s.route.models && (s.actorGPU!==gpu||s.actorRoute!==s.route)){
+    const renderer=gpu,route=s.route,token=s.token;
+    if(s.pendingActors!==route||s.pendingRenderer!==renderer){
+      s.pendingActors=route;s.pendingRenderer=renderer;
+      Promise.all(route.models.map(id=>ensureActor(renderer,id))).then(()=>{
+        if(!s.dead&&token===s.token&&renderer===gpu){s.actorGPU=renderer;s.actorRoute=route;wake();}
+      }).catch(err=>{if(token===s.token&&renderer===gpu)fail(s,err);});
+    }
+    return;
+  }
   if(s.route.weapon && s.weaponGPU!==gpu){
     const renderer=gpu,token=s.token;
     if(s.waitingGPU!==renderer){
@@ -283,6 +310,7 @@ surface.addEventListener("webglcontextrestored",()=>getGPU().then(()=>{for(const
 document.addEventListener("visibilitychange",wake);
 window.GTAWebGL={create,setSource,destroy,restart,setPlaying,defineRoutes,defineIndex,registerRouteFiles:defineIndex,
   registerChunk,registerWeapon,
+  npcLibrary:()=>script("npc/index.js").then(()=>window.npcMoves),
   weaponLibrary:()=>Promise.all([script("weapons/catalog.js"),script("weapons/actions.js")]),
   get renderer(){return gpu?.renderer||"";}};
 })();

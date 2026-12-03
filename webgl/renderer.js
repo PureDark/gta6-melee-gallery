@@ -65,7 +65,7 @@ async function initialize(canvas,model) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     im.close();return t;
   }
-  const textures=await Promise.all(model.meta.textures.map(ref=>makeTexture(model.array(ref))));
+
   const attrs=[["pos",3,gl.FLOAT,false],["normal",3,gl.SHORT,true],["uv",2,gl.HALF_FLOAT,false],["bone",4,gl.UNSIGNED_SHORT,false],
     ["weight",4,gl.UNSIGNED_SHORT,true],["bone1",4,gl.UNSIGNED_SHORT,false],["weight1",4,gl.UNSIGNED_SHORT,true],["paint",3,gl.UNSIGNED_BYTE,true]];
   const skins={};
@@ -104,26 +104,30 @@ async function initialize(canvas,model) {
     })();
     weapons.set(data,ready);return ready;
   }
-  for(const [name,rig] of Object.entries(model.meta.skins)) {
-    const n=rig.parent.length;
-    const parts=rig.parts.map(p=>{
-      const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-      p.a.forEach((ref,i)=>{
-        buffer(gl.ARRAY_BUFFER,model.array(ref));const [key,size,type,normalized]=attrs[i],loc=gl.getAttribLocation(mesh.p,key);
-        gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,normalized,0,0);
+  async function uploadActors(model){
+    const textures=await Promise.all(model.meta.textures.map(ref=>makeTexture(model.array(ref))));
+    for(const [name,rig] of Object.entries(model.meta.skins)) {
+      const n=rig.parent.length;
+      const parts=rig.parts.map(p=>{
+        const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+        p.a.forEach((ref,i)=>{
+          buffer(gl.ARRAY_BUFFER,model.array(ref));const [key,size,type,normalized]=attrs[i],loc=gl.getAttribLocation(mesh.p,key);
+          gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,normalized,0,0);
+        });
+        buffer(gl.ELEMENT_ARRAY_BUFFER,model.array(p.index));
+        return {...p,texture:textures[p.tex],vao,count:p.index[2],type:p.index[0]==="u2"?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT};
       });
-      buffer(gl.ELEMENT_ARRAY_BUFFER,model.array(p.index));
-      return {...p,vao,count:p.index[2],type:p.index[0]==="u2"?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT};
-    });
-    const base=rig.base.map(model.array),slots=[];
-    for(let i=0;i<4;i++) {
-      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
-      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,4,n);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);slots.push({texture:t});
+      const base=rig.base.map(model.array),slots=[];
+      for(let i=0;i<4;i++) {
+        const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+        gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,4,n);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);slots.push({texture:t});
+      }
+      skins[name]={n,parts,base,parent:rig.parent,inv:model.array(rig.inv),slots,next:0,
+        local:base.map(v=>new Float32Array(v)),world:new Float32Array(n*16),pal:new Float32Array(n*16),mat:new Float32Array(16)};
     }
-    skins[name]={n,parts,base,parent:rig.parent,inv:model.array(rig.inv),slots,next:0,
-      local:base.map(v=>new Float32Array(v)),world:new Float32Array(n*16),pal:new Float32Array(n*16),mat:new Float32Array(16)};
   }
+  await uploadActors(model);
   function pose(rig,clip,frame) {
     const existing=rig.slots.find(slot=>slot.clip===clip && slot.frame===frame);
     if(existing)return existing.texture;
@@ -162,7 +166,7 @@ async function initialize(canvas,model) {
       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1f(mesh.u.partner,i);
       gl.activeTexture(gl.TEXTURE0);
       for(const p of rig.parts) {
-        gl.bindTexture(gl.TEXTURE_2D,textures[p.tex]);gl.uniform3fv(mesh.u.tint,p.tint);gl.uniform1f(mesh.u.mask,p.mask);
+        gl.bindTexture(gl.TEXTURE_2D,p.texture);gl.uniform3fv(mesh.u.tint,p.tint);gl.uniform1f(mesh.u.mask,p.mask);
         gl.uniform1f(mesh.u.cloth,p.cloth);gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.count,p.type,0);
       }
     }
@@ -179,7 +183,7 @@ async function initialize(canvas,model) {
     }
   }
   gl.enable(gl.SCISSOR_TEST);gl.disable(gl.CULL_FACE);
-  return {render,uploadWeapon,renderer:gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL || gl.RENDERER)};
+  return {render,uploadActors,uploadWeapon,renderer:gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL || gl.RENDERER)};
 }
 window.GTAWebGLGPU={initialize,packet};
 })();
