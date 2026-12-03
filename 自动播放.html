@@ -496,7 +496,7 @@ select.animation-choice {
 .weapon-picks label,.weapon-picks h3{font-weight:650;font-size:14px;color:var(--muted)}
 .weapon-picks select{width:100%;margin:0 0 .6rem}
 .weapon-picks h3{margin:.35rem 0 0}
-#weaponMoves{display:grid;gap:3px}
+#weaponMoves{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 #weaponChains,#weaponClips{display:grid;gap:3px}
 #weaponMoves small,#weaponGuide small{display:block;color:var(--muted);font-size:13px;font-weight:400}
 #weaponSingles{margin-top:.6rem}#weaponSingles summary{cursor:pointer;margin-bottom:4px}
@@ -520,7 +520,8 @@ select.animation-choice {
 #weaponInfo dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:700px){
  .weapon-layout{grid-template-columns:minmax(0,1fr);gap:12px}
- .weapon-picks{grid-template-columns:1fr 1fr;column-gap:9px}
+ .weapon-picks{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
+ .weapon-picks select,#weaponSingles{min-width:0}
  .weapon-picks label,.weapon-picks select{grid-row:1}.weapon-picks select{grid-row:2}
  .weapon-picks h3,#weaponMoves{grid-column:1/-1}
  #weaponChains,#weaponClips{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
