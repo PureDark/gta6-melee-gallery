@@ -541,6 +541,27 @@ select.animation-choice {
 #npcMove[size]:not([size="1"]){height:auto;padding:4px}
 #npcMove option{padding:8px 6px;border-radius:4px}
 
+#npcPanel [hidden]{display:none!important}
+#npcModes{margin-bottom:14px;display:inline-flex}
+#npcFamilies,#npcSteps,#npcVersions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#npcPanel button[aria-pressed=true]{background:#dceee6;color:#075846;border-color:#22765f;font-weight:700}
+#npcNote{color:var(--muted);font-size:14px;margin:12px 0 18px}
+#npcPanel.npc-chain .weapon-layout{grid-template-columns:minmax(320px,1fr) minmax(390px,1.25fr);gap:24px}
+#npcTree{display:flex;align-items:flex-start;gap:20px;padding-top:4px}
+.npc-column{min-width:0;flex:1;display:grid;gap:7px;position:relative}
+.npc-column strong{font-size:14px;color:var(--muted)}
+.npc-column button{position:relative;text-align:left;border:1px dashed #89a89c;white-space:normal;padding:10px 9px;line-height:1.45;overflow-wrap:anywhere}
+#npcTree button[aria-pressed=true]{border-style:solid;box-shadow:inset 4px 0 #21775f;padding-left:13px}
+.npc-column:not(:last-child) button[aria-pressed=true]::after,.npc-column+.npc-column button::before{content:"";position:absolute;top:50%;width:11px;height:1px;background:#8bad99}
+.npc-column button::after{left:100%}.npc-column button::before{right:100%}
+.npc-column+.npc-column::before{content:"";position:absolute;left:-10px;top:0;height:var(--line-height,0);transform:translateY(var(--line-top,0));border-left:1px solid #8bad99}
+#npcSteps:not(:empty),#npcVersions:not(:empty){padding:8px 14px;border-top:1px solid var(--edge);font-size:14px}
+#npcSteps button,#npcVersions button{font-size:13px;padding:5px 8px}
+#npcPanel .weapon-card{min-width:0}
+#npcPanel.npc-chain .weapon-caption h2{font-size:18px}
+@media(max-width:1150px){#npcPanel.npc-chain .weapon-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#npcTree{display:grid;gap:10px}.npc-column{display:flex;flex-wrap:wrap;align-items:center}.npc-column strong{width:100%}.npc-column::before,.npc-column button::before,.npc-column button::after{display:none}.npc-column button{padding:6px 8px}#npcPanel.npc-chain .weapon-layout{gap:12px}}
+
 #comboPanel .combo-picks{
   display:grid;
   grid-template-columns:max-content minmax(0,1fr);
@@ -651,12 +672,14 @@ select.animation-choice {
 <div id="weaponStage" class="weapon-stage"></div><div id="weaponPlayback" hidden><button id="weaponToggle" type="button">暂停</button><input id="weaponSeek" type="range" min="0" max="1" value="0" step="1" aria-label="动作进度"><output id="weaponTime"></output></div>
 <p id="weaponStatus" role="status"></p><p id="weaponGuide"></p><details><summary>动作与模型来源</summary><dl id="weaponInfo"></dl></details></section></div></main>
 <main id="npcPanel" role="tabpanel" aria-labelledby="npcPageTab" hidden>
-<div class="weapon-layout"><aside class="weapon-picks"><label for="npcGroup">角色与风格</label><select id="npcGroup"></select>
+<div id="npcModes" class="actor-switch"><button id="npcChains">完整连招</button><button id="npcSingles">单个动作</button></div>
+<div id="npcFamilies" role="group" aria-label="连招类别"></div><p id="npcNote"></p>
+<div class="weapon-layout"><div id="npcTree"></div><aside id="npcList" class="weapon-picks"><label for="npcGroup">角色与风格</label><select id="npcGroup"></select>
 <label for="npcMove">动作</label><select id="npcMove"></select><p id="npcCount"></p></aside>
 <section class="weapon-card"><div class="weapon-caption"><h2 id="npcTitle">NPC 格斗</h2><span id="npcKind"></span></div>
-<div class="weapon-stage" id="npcStage"></div><div id="npcControls" hidden><button id="npcToggle">暂停</button><input id="npcSeek" type="range" min="0" step="1" aria-label="动作进度"><output id="npcTime"></output></div>
-<p id="npcStatus" role="status"></p><p id="npcCast"></p><details><summary>动作字典与角色模型</summary><p id="npcInfo"></p></details></section></div></main>
-<script src="webgl/player.js?v=npc1"></script><script src="webgl/front-grip/library.js"></script><script src="webgl/grapple-variants.js"></script><script src="webgl/grapples/index.js"></script><script src="webgl/strikes/index.js"></script><script src="webgl/mixed/index.js"></script><script src="webgl/triangle/index.js"></script><script src="webgl/same-input/index.js"></script><script src="webgl/singles/index.js"></script><script src="webgl/pressure/index.js"></script><script src="webgl/catalog.js"></script>
+<div id="npcVersions"></div><div class="weapon-stage" id="npcStage"></div><div id="npcControls" hidden><button id="npcToggle">暂停</button><input id="npcSeek" type="range" min="0" step="1" aria-label="动作进度"><output id="npcTime"></output></div>
+<div id="npcSteps"></div><p id="npcStatus" role="status"></p><p id="npcCast"></p><details><summary>动作字典与角色模型</summary><p id="npcInfo"></p></details></section></div></main>
+<script src="webgl/player.js?v=ring1"></script><script src="webgl/front-grip/library.js"></script><script src="webgl/grapple-variants.js"></script><script src="webgl/grapples/index.js"></script><script src="webgl/strikes/index.js"></script><script src="webgl/mixed/index.js"></script><script src="webgl/triangle/index.js"></script><script src="webgl/same-input/index.js"></script><script src="webgl/singles/index.js"></script><script src="webgl/pressure/index.js"></script><script src="webgl/catalog.js"></script>
 <script>
 "use strict";
 async function initializeGallery(){
@@ -5003,55 +5026,134 @@ async function openWeaponView([character,modelId,moveId]){
   }
 }
 
-let npcLast="#npc",npcReturnActor="Jason",npcPlayer=null,npcEpoch=0;
+let npcLast="#npc",npcReturnActor="Jason",npcPlayer=null,npcEpoch=0,npcSingleLast="",npcChainLast="";
+const npcSaved=new Map();
+let npcJump=null;
+const npcLines=new ResizeObserver(()=>{
+  const cols=$("npcTree").children;
+  for(let i=1;i<cols.length;i++){
+    const col=cols[i],top=col.getBoundingClientRect().top;
+    const ys=[cols[i-1].querySelector('[aria-pressed=true]'),...col.querySelectorAll('button')].map(b=>{
+      const box=b.getBoundingClientRect();return box.top+box.height/2-top;
+    });
+    col.style.setProperty("--line-top",Math.min(...ys)+"px");
+    col.style.setProperty("--line-height",(Math.max(...ys)-Math.min(...ys))+"px");
+  }
+});
 function closeNpcView(){
+  npcLines.disconnect();
   npcEpoch++;
   if(npcPlayer)GTAWebGL.destroy(npcPlayer);
   npcPlayer=null;$("npcStage").replaceChildren();$("npcControls").hidden=true;
+}
+function npcButton(text,active,click){
+  const b=element("button","",text);b.type="button";b.setAttribute("aria-pressed",String(active));b.onclick=click;return b;
+}
+function npcTreeView(paths,current){
+  const key=x=>x.ids.join("~"),go=x=>{
+    if(x===current)return;
+    const changed=x.ids.findIndex((id,i)=>id!==current.ids[i]);
+    npcJump=x.group==="后院摔跤"&&changed>0?{key:key(x),frame:x.recipe.parts[changed].at-24}:null;
+    location.hash="#npc/tree-"+key(x);
+  };
+  const groups=[...new Set(paths.map(x=>x.group))];
+  npcSaved.set(current.group,current);
+  $("npcFamilies").replaceChildren(...groups.map(g=>npcButton(g,g===current.group,()=>go(npcSaved.get(g)||paths.find(x=>x.group===g)))));
+  const tree=$("npcTree");tree.replaceChildren();
+  let choices=paths.filter(x=>x.group===current.group);
+  const count=new Set(choices.map(x=>JSON.stringify(x.labels))).size;
+  const ring=current.group==="后院摔跤";
+  $("npcNote").textContent=count+" 条路线 · "+(ring?"剧情配对动画按双方姿势衔接，每次角力循环展示一次。胜负组合待实机核对。可点预览下方的段落直接跳播。":
+    current.kind==="配置候选"?"按游戏配置中的后续候选组合。距离、状态和 AI 选择仍会影响实际出招。":
+    current.kind==="整段动画"?"这组连击已录在同一段动画里，可切换不同演示。":"按同组动画的分段和双方姿势衔接，实际触发条件待确认。");
+  for(let i=0;choices.some(x=>x.labels.length>i);i++){
+    const opts=[...new Set(choices.map(x=>x.labels[i]))];
+    const col=element("section","npc-column");
+    col.append(element("strong","",ring?["出场与路线","第一次角力","第二次角力","特殊技结果"][i]:i===0?"起手":choices.every(x=>x.labels.length<=i+1)?"收招":"第 "+(i+1)+" 步"));
+    for(const label of opts){
+      const candidates=choices.filter(x=>x.labels[i]===label);
+      const score=x=>x.labels.slice(i+1).reduce((n,v,j)=>n+(v===current.labels[i+1+j]),0);
+      const best=candidates.reduce((a,b)=>score(b)>score(a)?b:a);
+      col.append(npcButton(label||"在此收招",label===current.labels[i],()=>go(best)));
+    }
+    tree.append(col);npcLines.observe(col);
+    choices=choices.filter(x=>x.labels[i]===current.labels[i]);
+  }
+  const versions=$("npcVersions");
+  versions.replaceChildren();
+  if(choices.length>1){
+    versions.append(element("span","","动画变化"));
+    if(choices.length<=3)choices.forEach((x,i)=>versions.append(npcButton(String(i+1),x===current,()=>go(x))));
+    else{
+      const select=element("select");select.setAttribute("aria-label","动画变化");
+      choices.forEach((x,i)=>select.add(new Option("变化 "+(i+1),i,false,x===current)));
+      select.onchange=()=>go(choices[+select.value]);versions.append(select);
+    }
+  }
 }
 async function openNpcView(id){
   closeNpcView();
   const epoch=npcEpoch;
   $("npcStatus").textContent="正在加载动作…";
   try{
-    const all=await GTAWebGL.npcLibrary();
+    const chain=!id||id.startsWith("tree-");
+    const [all,paths]=await Promise.all([GTAWebGL.npcLibrary(),chain?GTAWebGL.npcSequences():null]);
     if(epoch!==npcEpoch)return;
-    const row=all.find(x=>x.id===id)||all[0],groups=new Map();
-    for(const x of all){
-      if(!groups.has(x.group))groups.set(x.group,[]);
-      groups.get(x.group).push(x);
-    }
-    npcLast="#npc/"+row.id;
+    const byId=new Map(all.map(x=>[x.id,x]));
+    const route=chain?(paths.find(x=>"tree-"+x.ids.join("~")===id)||paths[0]):null;
+    const clips=chain?route.ids.map(k=>byId.get(k)):[byId.get(id)||all[0]];
+    const row=clips[0],recipe=route?.recipe||row.recipe,ring=row.group==="后院摔跤";
+    npcLast="#npc/"+(chain?"tree-"+route.ids.join("~"):row.id);
     if(location.hash!==npcLast)history.replaceState(null,"",npcLast);
-    const group=$("npcGroup"),move=$("npcMove");
-    group.replaceChildren(...Array.from(groups,([k,v])=>new Option(k+"（"+v.length+"）",k)));
-    group.value=row.group;
-    const moves=groups.get(row.group);
-    const title=x=>{
-      const base=x.title.replace(/ 变化 [0-9]+$/,"");
-      return moves.some(y=>y!==x&&y.title.replace(/ 变化 [0-9]+$/,"")===base)?x.title:base;
-    };
-    move.replaceChildren(...moves.map((x,i)=>new Option((i+1)+". "+title(x),x.id)));
-    move.size=matchMedia("(max-width:700px)").matches?1:Math.min(14,moves.length);
-    move.value=row.id;
-    group.onchange=()=>location.hash="#npc/"+groups.get(group.value)[0].id;
-    move.onchange=()=>location.hash="#npc/"+move.value;
-    $("npcCount").textContent=groups.size+" 组 · "+all.length+" 个预览。双人动作合并播放。";
-    $("npcTitle").textContent=title(row);
-    $("npcKind").textContent=row.group+" · "+(row.clips.length>1?"双人":"单人");
-    const names={cs_anchor_bartender:"Anchor 酒保",cs_delights_bouncer:"Delights 保安",cs_bailey_moore:"Bailey Moore"};
-    $("npcCast").textContent="演示模型 · "+row.recipe.actors.map(x=>names[x]||x).join(" / ")+"。"+(row.group.startsWith("街机")?"未找到同名模型，使用其他 NPC 代演。":"分组依据动作字典。模型用于演示，尚未确认该角色在游戏中会使用这些动作。");
+    if(chain)npcChainLast=npcLast;else npcSingleLast=npcLast;
+    $("npcChains").onclick=()=>location.hash=npcChainLast||"#npc";
+    $("npcSingles").onclick=()=>location.hash=npcSingleLast||"#npc/"+row.id;
+    $("npcChains").setAttribute("aria-pressed",String(chain));$("npcSingles").setAttribute("aria-pressed",String(!chain));
+    $("npcPanel").classList.toggle("npc-chain",chain);
+    for(const k of ["npcFamilies","npcNote","npcTree","npcVersions","npcSteps"])$(k).hidden=!chain;
+    $("npcList").hidden=chain;
+    if(chain){
+      npcTreeView(paths,route);
+      $("npcTitle").textContent=route.labels.join(" → ");
+      $("npcKind").textContent=route.kind;
+    }else{
+      const groups=new Map();
+      for(const x of all){if(!groups.has(x.group))groups.set(x.group,[]);groups.get(x.group).push(x);}
+      const group=$("npcGroup"),move=$("npcMove");
+      group.replaceChildren(...Array.from(groups,([k,v])=>new Option(k+"（"+v.length+"）",k)));
+      group.value=row.group;
+      const moves=groups.get(row.group);
+      move.replaceChildren(...moves.map((x,i)=>new Option((i+1)+". "+x.title,x.id)));
+      move.size=matchMedia("(max-width:700px)").matches?1:Math.min(14,moves.length);
+      move.value=row.id;
+      group.onchange=()=>location.hash="#npc/"+groups.get(group.value)[0].id;
+      move.onchange=()=>location.hash="#npc/"+move.value;
+      $("npcCount").textContent=groups.size+" 组 · "+all.length+" 个预览";
+      $("npcTitle").textContent=row.title;$("npcKind").textContent=row.group;
+    }
+    const names={Jason:"杰森",Lucia:"露西亚",cs_theimmigrator:"The Immigrator",cs_anchor_bartender:"Anchor 酒保",cs_delights_bouncer:"Delights 保安",cs_bailey_moore:"Bailey Moore"};
+    $("npcCast").textContent=recipe.actors.map(x=>names[x]||x).join(" / ")+" · "+(ring?"原剧情角色。仅展示人物，场景和道具未渲染。":row.group.startsWith("街机")?"未找到同名模型，由其他 NPC 代演。":"按动作字典分组，使用 NPC 模型代演。");
     if(row.dictionary.includes("@chr_brute@"))$("npcCast").textContent+=" 杰森的候选表也引用了这套动作库。";
     if(row.clips[0].startsWith("arcade_weapon_"))$("npcCast").textContent+=" 此预览仅显示角色。";
-    $("npcInfo").textContent=[row.dictionary,...row.clips.map((x,i)=>row.recipe.actors[i]+" · "+x)].join("\n");
-    const key="npc/"+row.id;
-    GTAWebGL.defineRoutes({[key]:row.recipe});
-    const movie=npcPlayer=GTAWebGL.create(key,{label:row.title}),seek=$("npcSeek"),toggle=$("npcToggle");
-    seek.max=row.recipe.frames-1;
+    $("npcInfo").textContent=[route?.source,...recipe.actors,...clips.map(x=>x.dictionary+"\n"+x.clips.join(" / "))].filter(Boolean).join("\n");
+    const key="npc/"+npcLast.slice(5);
+    GTAWebGL.defineRoutes({[key]:recipe});
+    const movie=npcPlayer=GTAWebGL.create(key,{label:$("npcTitle").textContent}),seek=$("npcSeek"),toggle=$("npcToggle");
+    const jump=npcJump;npcJump=null;
+    if(chain&&jump?.key===route.ids.join("~"))movie.onloadedmetadata=()=>{movie.currentTime=jump.frame/30;};
+    const steps=$("npcSteps");steps.replaceChildren();
+    if(chain&&clips.length>1)clips.forEach((x,i)=>steps.append(npcButton((i+1)+" · "+(ring?x.title.split(" · ").at(-1):route.labels[i]),!i,()=>{
+      movie.currentTime=recipe.parts[i].at/30;movie.play();
+    })));
+    seek.max=recipe.frames-1;
+    let last=-1;
     const sync=()=>{
-      seek.value=movie.currentFrame;
-      $("npcTime").textContent=(movie.currentFrame/30).toFixed(1)+" / "+(row.recipe.frames/30).toFixed(1)+" 秒";
+      if(epoch!==npcEpoch)return;
+      const frame=movie.currentFrame;
+      seek.value=frame;$("npcTime").textContent=(frame/30).toFixed(1)+" / "+(recipe.frames/30).toFixed(1)+" 秒";
       toggle.textContent=movie.paused?"播放":"暂停";
+      const part=recipe.parts.findLastIndex(p=>p.at<=frame);
+      if(last!==part){last=part;Array.from(steps.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===part)));}
     };
     movie.ontimeupdate=movie.onplay=movie.onpause=sync;
     movie.onloadeddata=()=>{if(epoch===npcEpoch){$("npcStatus").textContent="";$("npcControls").hidden=false;sync();}};

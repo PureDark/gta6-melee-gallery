@@ -14,7 +14,7 @@ function script(file) {
   const name=key(file);
   if(!scripts.has(name)) {
     const promise=new Promise((ok,fail)=>{
-      const tag=document.createElement("script");const url=new URL(name,base);if(name==="renderer.js"||name.startsWith("weapons/"))url.search="?v=wh1";tag.src=url.href;tag.async=true;
+      const tag=document.createElement("script");const url=new URL(name,base);if(name.startsWith("npc/"))url.search="?v=ring1";if(name==="renderer.js"||name.startsWith("weapons/"))url.search="?v=wh1";tag.src=url.href;tag.async=true;
       tag.onload=()=>{tag.remove();ok()};tag.onerror=()=>{tag.remove();fail(Error("无法读取 "+name))};
       document.head.append(tag);
     });
@@ -186,6 +186,7 @@ function render(s,now) {
   if(s.last===frame&&!s.resized)return;
   // Prepare the upcoming cut before reaching it, even when the next clip starts only a few frames later.
   if(!s.paused && i+1<r.parts.length && r.parts[i+1].at-frame<fps*1.5)loadPart(s,i+1);
+  if(r.models&&i+1<r.parts.length&&r.parts[i+1].at-frame<60)loadPart(s,i+1);
   const prev=s.last;s.last=frame;s.resized=false;
   const w=s.width||W,h=Math.max(1,Math.round(w*H/W));
   const node=s.node;if(node.width!==w)node.width=w;if(node.height!==h)node.height=h;
@@ -193,7 +194,13 @@ function render(s,now) {
   if(p.frameMap)local=p.frameMap[frame-p.at];
   const actors=p.actors||r.actors;
   try{
-    gpu.render(p.camera||r,actors,loaded,local,p.placement||identity,w,h,s.weapon);
+    let camera=p.camera||r;
+    if(r.follow){
+      const k=Math.floor(frame/15),a=r.follow[k],b=r.follow[k+1]||a,t=frame/15-k;
+      const y=r.floors[k],next=r.floors[k+1]??y;
+      camera={...r,floor:y+(next-y)*t,vp:a.map((v,j)=>v+(b[j]-v)*t)};
+    }
+    gpu.render(camera,actors,loaded,local,p.placement||identity,w,h,s.weapon);
     const ctx=node.getContext("2d",{alpha:false});
     ctx.drawImage(surface,0,H-h,w,h,0,0,w,h);
   }catch(e){fail(s,e);return;}
@@ -310,6 +317,7 @@ surface.addEventListener("webglcontextrestored",()=>getGPU().then(()=>{for(const
 document.addEventListener("visibilitychange",wake);
 window.GTAWebGL={create,setSource,destroy,restart,setPlaying,defineRoutes,defineIndex,registerRouteFiles:defineIndex,
   registerChunk,registerWeapon,
+  npcSequences:()=>script("npc/sequences.js").then(()=>window.npcSequences),
   npcLibrary:()=>script("npc/index.js").then(()=>window.npcMoves),
   weaponLibrary:()=>Promise.all([script("weapons/catalog.js"),script("weapons/actions.js")]),
   get renderer(){return gpu?.renderer||"";}};
